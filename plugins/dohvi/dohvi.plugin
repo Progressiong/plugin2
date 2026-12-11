@@ -1,0 +1,59 @@
+from typing import Any, List
+
+from base_plugin import BasePlugin
+from ui.settings import Header, Switch, Text
+
+__id__ = "dohvi"
+__name__ = "Dohvi"
+__description__ = "Визуальные эффекты и оформление для exteraGram"
+__author__ = "Progressiong"
+__version__ = "1.0.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=12.5.1"
+__sdk_version__ = ">=1.4.4.3"
+__category__ = ["appearance", "fun"]
+
+
+class DohviPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self.logger.info("Dohvi loaded")
+
+    def create_settings(self) -> List[Any]:
+        return [
+            Header(text="Dohvi"),
+            Text(text="Единая панель визуальных эффектов. Переключатели сохраняют выбранные настройки."),
+            Header(text="Анимации"),
+            Switch(
+                key="smooth_animations",
+                text="Плавные анимации прокрутки",
+                default=True,
+            ),
+            Header(text="Визуальные элементы"),
+            Switch(
+                key="stars_effect",
+                text="Декоративные Telegram Stars",
+                default=True,
+            ),
+            Switch(
+                key="premium_effect",
+                text="Декоративные Premium-эффекты",
+                default=True,
+            ),
+            Switch(
+                key="nft_effect",
+                text="Демонстрационные NFT-подарки",
+                default=True,
+            ),
+            Switch(
+                key="ton_effect",
+                text="Декоративные TON-элементы",
+                default=True,
+            ),
+            Switch(
+                key="verified_effect",
+                text="Декоративные галочки",
+                default=True,
+            ),
+            Header(text="Информация"),
+            Text(text="Эти переключатели задают предпочтения Dohvi. В этой версии они ещё не изменяют системные экраны Telegram и не меняют реальные статусы, балансы, подписки или владение подарками."),
+        ]
