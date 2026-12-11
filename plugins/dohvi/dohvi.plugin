@@ -1,31 +1,124 @@
 from typing import Any, List
 
-from base_plugin import BasePlugin
+from base_plugin import BasePlugin, MethodHook
+from hook_utils import get_method
 from ui.settings import Header, Switch, Text
 
 __id__ = "dohvi"
 __name__ = "Dohvi"
 __description__ = "Визуальные эффекты и оформление для exteraGram"
 __author__ = "Progressiong"
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
 __category__ = ["appearance", "fun"]
 
 
+BADGES = (
+    ("stars_effect", " ⭐"),
+    ("premium_effect", " ✦"),
+    ("nft_effect", " ◇"),
+    ("ton_effect", " 💎"),
+    ("verified_effect", " ✓"),
+)
+
+
+class ChatCellFadeHook(MethodHook):
+    """Small fade-in for recycled chat-list rows."""
+
+    def __init__(self, plugin):
+        self.plugin = plugin
+
+    def after_hooked_method(self, param):
+        if not self.plugin.get_setting("smooth_animations", True):
+            return
+        try:
+            view = param.thisObject
+            view.setAlpha(0.0)
+            view.animate().alpha(1.0).setDuration(180).start()
+        except Exception as exc:
+            self.plugin.logger.debug("Could not animate chat row: %s", exc)
+
+
 class DohviPlugin(BasePlugin):
     def on_plugin_load(self):
-        self.logger.info("Dohvi loaded")
+        self._install_name_badges()
+        self._install_chat_animation()
+        self.logger.info("Dohvi 1.1.0 loaded")
+
+    def _install_name_badges(self):
+        """Decorate chat-list display names only; never edits Telegram account data."""
+        try:
+            build_layout = get_method(
+                "org.telegram.ui.Cells.DialogCell",
+                "buildLayout",
+            )
+            get_user_name = get_method(
+                "org.telegram.messenger.UserObject",
+                "getUserName",
+                "org.telegram.tgnet.TLRPC$User",
+            )
+            if build_layout is None or get_user_name is None:
+                self.logger.warning("Dohvi name badge targets were not found")
+                return
+
+            handle = self.hook_call_site(
+                build_layout,
+                get_user_name,
+                self._decorate_display_name,
+            )
+            if handle is None:
+                self.logger.warning("Dohvi could not install the name badge hook")
+            else:
+                self.logger.info("Dohvi chat-list name badges installed")
+        except Exception:
+            self.logger.exception("Failed to install name badge hook")
+
+    def _decorate_display_name(self, chain):
+        original = chain.proceed()
+        if original is None:
+            return original
+
+        name = str(original)
+        if not name:
+            return original
+
+        seed = sum(ord(char) for char in name)
+        decorations = []
+        for index, (setting, glyph) in enumerate(BADGES):
+            if self.get_setting(setting, True) and (seed + index * 7) % 3 != 0:
+                decorations.append(glyph)
+
+        # Keep the list compact and stable while scrolling.
+        suffix = "".join(decorations[:2])
+        return name + suffix if suffix else original
+
+    def _install_chat_animation(self):
+        try:
+            attached = get_method(
+                "org.telegram.ui.Cells.DialogCell",
+                "onAttachedToWindow",
+            )
+            if attached is None:
+                self.logger.warning("Dohvi chat animation target was not found")
+                return
+            handle = self.hook_method(attached, ChatCellFadeHook(self))
+            if handle is None:
+                self.logger.warning("Dohvi could not install the animation hook")
+            else:
+                self.logger.info("Dohvi chat-list fade animation installed")
+        except Exception:
+            self.logger.exception("Failed to install chat animation hook")
 
     def create_settings(self) -> List[Any]:
         return [
             Header(text="Dohvi"),
-            Text(text="Единая панель визуальных эффектов. Переключатели сохраняют выбранные настройки."),
+            Text(text="Косметические эффекты для интерфейса. Они не меняют данные аккаунта."),
             Header(text="Анимации"),
             Switch(
                 key="smooth_animations",
-                text="Плавные анимации прокрутки",
+                text="Плавное появление чатов при прокрутке",
                 default=True,
             ),
             Header(text="Визуальные элементы"),
@@ -36,17 +129,17 @@ class DohviPlugin(BasePlugin):
             ),
             Switch(
                 key="premium_effect",
-                text="Декоративные Premium-эффекты",
+                text="Декоративные Premium-значки",
                 default=True,
             ),
             Switch(
                 key="nft_effect",
-                text="Демонстрационные NFT-подарки",
+                text="Декоративные NFT-значки",
                 default=True,
             ),
             Switch(
                 key="ton_effect",
-                text="Декоративные TON-элементы",
+                text="Декоративные TON-значки",
                 default=True,
             ),
             Switch(
@@ -54,6 +147,6 @@ class DohviPlugin(BasePlugin):
                 text="Декоративные галочки",
                 default=True,
             ),
-            Header(text="Информация"),
-            Text(text="Эти переключатели задают предпочтения Dohvi. В этой версии они ещё не изменяют системные экраны Telegram и не меняют реальные статусы, балансы, подписки или владение подарками."),
+            Header(text="Важно"),
+            Text(text="Значки добавляются только к отображаемым именам в списке чатов. Это оформление, а не реальные Premium, Stars, TON, NFT или верификация."),
         ]
