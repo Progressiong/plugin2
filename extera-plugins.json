@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "name": "Dohvi Plugins",
+  "description": "Visual customization plugins for exteraGram.",
+  "author": "Progressiong",
+  "homepage": "https://github.com/Progressiong/plugin2",
+  "plugins": [
+    {
+      "id": "dohvi",
+      "name": "Dohvi",
+      "description": "Единая панель визуальных эффектов для exteraGram.",
+      "author": "Progressiong",
+      "version": "1.0.0",
+      "icon": "exteraPlugins/1",
+      "app_version": ">=12.5.1",
+      "sdk_version": ">=1.4.4.3",
+      "category": [
+        "appearance",
+        "fun"
+      ],
+      "file": "plugins/dohvi/dohvi.plugin",
+      "sha256": "c350e0c3ab843c850df9b12ab4fd0b6548987752d4a87b9144967a50eb6b86ae",
+      "size": 2337,
+      "updated_at": "2026-12-11T00:00:00Z"
+    }
+  ]
+}
