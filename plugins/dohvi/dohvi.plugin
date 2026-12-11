@@ -45,7 +45,7 @@ class DohviPlugin(BasePlugin):
     def on_plugin_load(self):
         self._install_name_badges()
         self._install_chat_animation()
-        self.logger.info("Dohvi 1.1.0 loaded")
+        self.logger.info("Dohvi 1.1.1 loaded")
 
     def _install_name_badges(self):
         """Decorate chat-list display names only; never edits Telegram account data."""
