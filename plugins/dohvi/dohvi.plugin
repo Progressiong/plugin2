@@ -189,7 +189,7 @@ class DohviPlugin(BasePlugin):
                 accent=True,
             ),
             Input(
-                key="local_stars_balance",
+                key="local_stars_input",
                 text="Установить локальный баланс",
                 default=str(max(0, min(int(self.get_setting("local_stars_balance", 0) or 0), 999999999))),
                 subtext="Введи число. Изменение сохраняется на устройстве.",
