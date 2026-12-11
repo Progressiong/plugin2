@@ -2,13 +2,13 @@ from typing import Any, List
 
 from base_plugin import BasePlugin, MethodHook
 from hook_utils import get_method
-from ui.settings import Header, Switch, Text
+from ui.settings import Header, Input, Switch, Text
 
 __id__ = "dohvi"
 __name__ = "Dohvi"
 __description__ = "Визуальные эффекты и оформление для exteraGram"
 __author__ = "Progressiong"
-__version__ = "1.1.1"
+__version__ = "1.2.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -45,7 +45,7 @@ class DohviPlugin(BasePlugin):
     def on_plugin_load(self):
         self._install_name_badges()
         self._install_chat_animation()
-        self.logger.info("Dohvi 1.1.1 loaded")
+        self.logger.info("Dohvi 1.2.0 loaded")
 
     def _install_name_badges(self):
         """Decorate chat-list display names only; never edits Telegram account data."""
@@ -111,6 +111,36 @@ class DohviPlugin(BasePlugin):
         except Exception:
             self.logger.exception("Failed to install chat animation hook")
 
+    def _on_local_stars_change(self, new_value: str):
+        """Store a cosmetic counter locally in this plugin's own settings."""
+        try:
+            digits = "".join(char for char in str(new_value) if char.isdigit())
+            balance = min(int(digits or "0"), 999999999)
+        except Exception:
+            balance = 0
+        self.set_setting("local_stars_balance", balance)
+
+    def _change_local_stars(self, amount: int):
+        current = self.get_setting("local_stars_balance", 0)
+        try:
+            current = max(0, min(int(current), 999999999))
+        except (TypeError, ValueError):
+            current = 0
+        updated = max(0, min(current + amount, 999999999))
+        self.set_setting("local_stars_balance", updated, reload_settings=True)
+
+    def _add_local_stars_100(self, view):
+        self._change_local_stars(100)
+
+    def _add_local_stars_500(self, view):
+        self._change_local_stars(500)
+
+    def _add_local_stars_1000(self, view):
+        self._change_local_stars(1000)
+
+    def _reset_local_stars(self, view):
+        self.set_setting("local_stars_balance", 0, reload_settings=True)
+
     def create_settings(self) -> List[Any]:
         return [
             Header(text="Dohvi"),
@@ -147,6 +177,28 @@ class DohviPlugin(BasePlugin):
                 text="Декоративные галочки",
                 default=True,
             ),
+            Header(text="Локальные Stars"),
+            Text(
+                text="Только счётчик внутри Dohvi",
+                subtext="Это не настоящие Telegram Stars и не меняет баланс аккаунта.",
+            ),
+            Text(
+                text="Текущий локальный баланс: ⭐ {:,}".format(
+                    max(0, min(int(self.get_setting("local_stars_balance", 0) or 0), 999999999))
+                ),
+                accent=True,
+            ),
+            Input(
+                key="local_stars_balance",
+                text="Установить локальный баланс",
+                default=str(max(0, min(int(self.get_setting("local_stars_balance", 0) or 0), 999999999))),
+                subtext="Введи число. Изменение сохраняется на устройстве.",
+                on_change=self._on_local_stars_change,
+            ),
+            Text(text="Добавить +100 ⭐", on_click=self._add_local_stars_100, accent=True),
+            Text(text="Добавить +500 ⭐", on_click=self._add_local_stars_500, accent=True),
+            Text(text="Добавить +1000 ⭐", on_click=self._add_local_stars_1000, accent=True),
+            Text(text="Сбросить локальный баланс", on_click=self._reset_local_stars, red=True),
             Header(text="Важно"),
             Text(text="Значки добавляются только к отображаемым именам в списке чатов. Это оформление, а не реальные Premium, Stars, TON, NFT или верификация."),
         ]
