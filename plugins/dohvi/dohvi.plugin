@@ -8,7 +8,7 @@ __id__ = "dohvi"
 __name__ = "Dohvi"
 __description__ = "Визуальные эффекты и оформление для exteraGram"
 __author__ = "Progressiong"
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.6.4"
@@ -45,7 +45,7 @@ class DohviPlugin(BasePlugin):
     def on_plugin_load(self):
         self._install_name_badges()
         self._install_chat_animation()
-        self.logger.info("Dohvi 1.2.0 loaded")
+        self.logger.info("Dohvi 1.2.1 loaded")
 
     def _install_name_badges(self):
         """Decorate chat-list display names only; never edits Telegram account data."""
