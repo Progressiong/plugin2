@@ -8,9 +8,9 @@
     {
       "id": "dohvi",
       "name": "Dohvi",
-      "description": "Единая панель визуальных эффектов для exteraGram.",
+      "description": "Визуальные эффекты и оформление для exteraGram",
       "author": "Progressiong",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "icon": "exteraPlugins/1",
       "app_version": ">=12.5.1",
       "sdk_version": ">=1.4.6.4",
@@ -19,9 +19,9 @@
         "fun"
       ],
       "file": "plugins/dohvi/dohvi.plugin",
-      "sha256": "494e58bfb77577261e4808062398ae533326c1841f34696be33d86a13fc68607",
-      "size": 5479,
-      "updated_at": "2026-12-11T18:30:40Z"
+      "sha256": "e70ccf77b86e632a2efb45d4d94887c56d8c4c410bafb4729a1880199f4f3735",
+      "size": 8026,
+      "updated_at": "2026-12-11T18:55:06Z"
     }
   ]
 }
