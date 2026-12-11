@@ -19,9 +19,9 @@
         "fun"
       ],
       "file": "plugins/dohvi/dohvi.plugin",
-      "sha256": "e70ccf77b86e632a2efb45d4d94887c56d8c4c410bafb4729a1880199f4f3735",
-      "size": 8026,
-      "updated_at": "2026-12-11T18:55:06Z"
+      "sha256": "c59c14b67934f296bb7057f80a2fd81ca72c8fcf13121660c0f3fda6326706fc",
+      "size": 8024,
+      "updated_at": "2026-12-11T18:55:29Z"
     }
   ]
 }
